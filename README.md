@@ -5,11 +5,12 @@ A helper library that makes it easy to sign data with and verify signatures usin
 - **ML-DSA-65-ES384** (COSE alg ID: `-56` (provisonal))
 - **ML-DSA-87-ES384** (COSE alg ID: `-57` (provisonal))
 
+> [!Important]
+> Library functionality targets behavior defined in [draft-ietf-jose-pq-composite-sigs-07](https://www.ietf.org/archive/id/draft-ietf-jose-pq-composite-sigs-07.html) and the proposed standard [RFC 10073](https://www.rfc-editor.org/info/rfc10073/). The composite algorithm identifiers above are not yet finalized; they will appear in the [IANA COSE Algorithms registry](https://www.iana.org/assignments/cose#algorithms) when they are.
+
 This zero-dependency library aims to offer **drop-in replacements** for signature-related `SubtleCrypto` methods, like `sign()` and `verify()`, to augment these calls with support for the above algorithms. Any non-composite algorithm or key is passed straight to the corresponding `crypto.subtle` method.
 
 SimpleHybridSigs targets runtimes that implement Web APIs, most notably [SubtleCrypto](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto) at `globalThis.crypto.subtle`. The package offers first-class support for Node (both CommonJS and ES Modules,) with best-effort support for other Web API-compatible platforms like Cloudflare Workers, Deno, Bun, etc...
-
-Functionality targets behavior defined in [draft-ietf-jose-pq-composite-sigs-07](https://www.ietf.org/archive/id/draft-ietf-jose-pq-composite-sigs-07.html) and [RFC 10073](https://www.rfc-editor.org/info/rfc10073/). Composite algorithm identifiers are not yet finalized, but will appear in the [IANA COSE Algorithms registry](https://www.iana.org/assignments/cose#algorithms) when they are.
 
 ## Table of Contents <!-- omit in toc -->
 
@@ -190,7 +191,7 @@ console.log(es384PublicKey instanceof CryptoKey);
 
 SimpleHybridSigs was inspired by recent work in the passkey community to migrate Relying Parties away from ECDSA using curve P-256, to using curve P-384 and ideally on to using ML-DSA instead. Some widely-used credential managers, though, may insist on using composite algorithms instead of ML-DSA alone.
 
-Unfortunately the SubtleCrypto Web API is [unlikely to gain native support](https://github.com/WICG/webcrypto-modern-algos/issues/85) for composite signature algorithms any time soon. I therefore decided to write this library to offer my take on how the JavaScript passkeys ecosystem can support composite signature verification in the likely near-term future using existing SubtleCrypto features.
+Unfortunately the SubtleCrypto Web API is [unlikely to gain native support](https://github.com/WICG/webcrypto-modern-algos/issues/85) for composite signature algorithms any time soon. I therefore decided to write this library to offer my take on how the JavaScript passkeys ecosystem can support composite signature verification using existing SubtleCrypto features.
 
 ## Development
 
