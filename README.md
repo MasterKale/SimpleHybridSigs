@@ -29,7 +29,7 @@ Functionality targets behavior defined in [draft-ietf-jose-pq-composite-sigs-07]
 
 ## Installation
 
-SimpleHybridSigs is available on **[NPM](#TBD)** for projects using **Node 24.7.x and higher** and other NPM-compatible runtimes:
+SimpleHybridSigs is available on **[NPM](#TBD)** for projects using **Node 24.11.x and higher** and other NPM-compatible runtimes:
 
 ```
 npm install <TBD>
