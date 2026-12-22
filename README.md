@@ -30,7 +30,7 @@ SimpleHybridSigs targets runtimes that implement Web APIs, most notably [SubtleC
 
 ## Installation
 
-SimpleHybridSigs is available on **[NPM](#TBD)** for projects using **Node 24.18.x and higher** and other NPM-compatible runtimes:
+SimpleHybridSigs is available on [NPM](https://www.npmjs.com/package/simplehybridsigs) for projects using **Node 24.18.x and higher** and other NPM-compatible runtimes:
 
 ```
 npm install simplehybridsigs
