@@ -33,7 +33,7 @@ SimpleHybridSigs targets runtimes that implement Web APIs, most notably [SubtleC
 SimpleHybridSigs is available on **[NPM](#TBD)** for projects using **Node 24.18.x and higher** and other NPM-compatible runtimes:
 
 ```
-npm install <TBD>
+npm install simplehybridsigs
 ```
 
 ## API Examples
@@ -41,8 +41,8 @@ npm install <TBD>
 The following imports are the most common ways to use this library:
 
 ```ts
-import * as SimpleHybridSigs from "<TBD>";
-import { CompositeCryptoKey, type JsonWebKeyComposite } from "<TBD>";
+import * as SimpleHybridSigs from "simplehybridsigs";
+import { CompositeCryptoKey, type JsonWebKeyComposite } from "simplehybridsigs";
 ```
 
 ### `CompositeCryptoKey`
