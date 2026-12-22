@@ -1,6 +1,6 @@
 {
   "name": "simplehybridsigs",
-  "version": "1.0.0-beta1",
+  "version": "1.0.0-beta2",
   "description": "A helper library that makes it easy to sign data with and verify signatures using PQ/T composite algorithms",
   "type": "module",
   "exports": {
@@ -51,6 +51,17 @@
   ],
   "author": "Matthew Miller <matthew@millerti.me>",
   "license": "MIT",
+  "homepage": "https://github.com/MasterKale/SimpleHybridSigs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MasterKale/SimpleHybridSigs.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MasterKale/SimpleHybridSigs/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@levischuck/tiny-cbor": "^0.4.2",
