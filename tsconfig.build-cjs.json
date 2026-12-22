@@ -1,0 +1,13 @@
+{
+  // CommonJS build -> dist/cjs (a {"type":"commonjs"} package.json is written
+  // alongside the output by the build:cjs script)
+  "extends": "./tsconfig.build.json",
+  "compilerOptions": {
+    "module": "commonjs",
+    "moduleResolution": "bundler",
+    // Sources are authored as ESM; this must be off to transpile them to CJS.
+    // The base config still enforces it during typecheck and the ESM build.
+    "verbatimModuleSyntax": false,
+    "outDir": "dist/cjs"
+  }
+}

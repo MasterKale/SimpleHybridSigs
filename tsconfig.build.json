@@ -1,0 +1,11 @@
+{
+  // ES Module build -> dist/esm
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    "noEmit": false,
+    "declaration": true,
+    "outDir": "dist/esm"
+  },
+  "exclude": ["src/**/*.test.ts", "src/**/__fixtures__"]
+}

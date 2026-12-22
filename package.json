@@ -1,0 +1,60 @@
+{
+  "name": "simplehybridsigs",
+  "version": "1.0.0-beta1",
+  "description": "A helper library that makes it easy to sign data with and verify signatures using PQ/T composite algorithms",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/cjs/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=24.7.0"
+  },
+  "scripts": {
+    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && npm run build:esm && npm run build:cjs",
+    "build:esm": "tsc -p tsconfig.build.json",
+    "build:cjs": "tsc -p tsconfig.build-cjs.json && node -e \"require('fs').writeFileSync('dist/cjs/package.json', JSON.stringify({ type: 'commonjs' }))\"",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --disable-warning=ExperimentalWarning --test \"src/**/*.test.ts\"",
+    "test:watch": "node --watch --disable-warning=ExperimentalWarning --test \"src/**/*.test.ts\"",
+    "format": "biome format --write",
+    "lint": "biome lint",
+    "check": "biome check",
+    "check:fix": "biome check --write",
+    "prepublishOnly": "npm run check && npm run typecheck && npm test && npm run build"
+  },
+  "keywords": [
+    "ml-dsa",
+    "ecdsa",
+    "composite",
+    "post-quantum",
+    "pqc",
+    "cose",
+    "jose",
+    "webcrypto"
+  ],
+  "author": "Matthew Miller <matthew@millerti.me>",
+  "license": "MIT",
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@levischuck/tiny-cbor": "^0.4.2",
+    "@types/node": "^24.19.5",
+    "typescript": "^7.0.2"
+  }
+}

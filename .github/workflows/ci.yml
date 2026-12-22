@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, typecheck, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Uses the Node version pinned in mise.toml, same as local development
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - run: npm ci
+      - run: npm run check
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Smoke-test built ESM and CJS entry points
+        run: |
+          node --disable-warning=ExperimentalWarning --input-type=module -e "import { generateKey, sign, verify } from 'simplehybridsigs'; const k = await generateKey('ML-DSA-65-ES384', false, ['sign', 'verify']); const d = new TextEncoder().encode('ci'); const s = await sign('ML-DSA-65-ES384', k.privateKey, d); if (!(await verify('ML-DSA-65-ES384', k.publicKey, s, d))) process.exit(1);"
+          node --disable-warning=ExperimentalWarning -e "const { generateKey, CompositeCryptoKey } = require('simplehybridsigs'); generateKey('ML-DSA-65-ES384', false, ['sign', 'verify']).then((k) => { if (!(k.privateKey instanceof CompositeCryptoKey)) process.exit(1); });"
+
+  test:
+    name: Test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Minimum supported version (package.json "engines"), latest 24.x, and the newest LTS
+        node: ["24.7.0", "24", "26"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test

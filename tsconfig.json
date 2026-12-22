@@ -1,0 +1,29 @@
+{
+  // Base config: used by editors and `npm run typecheck` (covers src + tests).
+  // Build configs extend this one.
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["es2022", "webworker"],
+    // Node types are only for tests (node:test, node:assert). The build
+    // configs reset this to [] so library code can't depend on Node globals.
+    "types": ["node"],
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+
+    // Lets Node run the .ts sources directly via type stripping (for tests),
+    // while tsc rewrites `./foo.ts` imports to `./foo.js` on emit.
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "rewriteRelativeImportExtensions": true,
+
+    "rootDir": "src",
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}
