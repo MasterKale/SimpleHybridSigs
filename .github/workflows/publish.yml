@@ -2,6 +2,11 @@ name: Publish to npm
 
 # Publishes when a GitHub release is published. The release's tag must match
 # the version in package.json (e.g. tag "v1.0.0" for version "1.0.0").
+#
+# The work is split across two jobs so that no third-party code runs while an
+# OIDC token can be minted: `build` installs dependencies, runs every check, and
+# packs the tarball with read-only permissions; `publish` holds `id-token: write`
+# but only uploads that prebuilt tarball, with lifecycle scripts disabled.
 on:
   release:
     types: [published]
@@ -14,19 +19,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Publish
+  build:
+    name: Build and pack
     runs-on: ubuntu-latest
-    environment: npm
     permissions:
       contents: read
-      # Required for npm trusted publishing (OIDC) and provenance attestations
-      id-token: write
+    outputs:
+      dist-tag: ${{ steps.version.outputs.dist-tag }}
+      tarball: ${{ steps.pack.outputs.tarball }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Uses the Node version pinned in mise.toml, same as CI and local development.
-      # Trusted publishing requires npm >= 11.5.1, which ships with this Node version.
+      # Caching is disabled so a cache written by another workflow can't supply
+      # the toolchain used for a release.
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          cache: false
 
       - name: Verify release tag matches package.json version
         id: version
@@ -48,6 +58,50 @@ jobs:
 
       - run: npm ci
 
-      # prepublishOnly runs lint, typecheck, tests, and build before packing
+      # Same steps as the prepublishOnly script, which is skipped at publish time
+      - run: npm run check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+      - name: Pack
+        id: pack
+        run: |
+          TARBALL="$(npm pack --silent)"
+          echo "tarball=$TARBALL" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: ${{ steps.pack.outputs.tarball }}
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      # Required for npm trusted publishing (OIDC) and provenance attestations
+      id-token: write
+    steps:
+      # Node is only needed here to run npm. Trusted publishing requires
+      # npm >= 11.5.1, bundled with every Node release from 24.5.0 onward, so
+      # tracking the newest LTS line always satisfies it. No `cache` input is
+      # given, so setup-node does no caching.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+
+      # --ignore-scripts: nothing from the package or its dependencies runs here
       - name: Publish
-        run: npm publish --provenance --access public --tag "${{ steps.version.outputs.dist-tag }}"
+        env:
+          TARBALL: ${{ needs.build.outputs.tarball }}
+          DIST_TAG: ${{ needs.build.outputs.dist-tag }}
+        run: npm publish "./$TARBALL" --provenance --access public --tag "$DIST_TAG" --ignore-scripts
