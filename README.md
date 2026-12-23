@@ -23,6 +23,7 @@ SimpleHybridSigs targets runtimes that implement Web APIs, most notably [SubtleC
   - [`sign()`](#sign)
   - [`verify()`](#verify)
   - [Drop-in replacement for `crypto.subtle` methods](#drop-in-replacement-for-cryptosubtle-methods)
+  - [Additional Helpers](#additional-helpers)
 - [Why make this library?](#why-make-this-library)
 - [Development](#development)
   - [Build](#build)
@@ -186,6 +187,20 @@ console.log(es384PublicKey instanceof CompositeCryptoKey);
 console.log(es384PublicKey instanceof CryptoKey);
 // true
 ```
+
+### Additional Helpers
+
+The following methods are also exported from `SimpleHybridSigs` in case they are useful to
+projects using this library:
+
+- `base64URLStringToBuffer()`: Decode a Base64URL-encoded `string` to `Uint8Array<ArrayBuffer>`
+- `bufferToBase64URLString()`: Encode an `ArrayBuffer` to a Base64URL-encoded `string`
+- `isValidBase64URLString()`: Determine if a `string` is a valid Base64URL-encoded string
+- `assertRuntimeSupportsMLDSAWithContext()`: Await this and catch the thrown `DOMException` if the
+  server runtime does not support ML-DSA contexts when signing and verifying signatures. This is a
+  required capability to leverage composite signature algorithms via `SimpleHybridSigs`, so this
+  method is called automatically any time `SimpleHybridSigs.sign()` and `SimpleHybridSigs.verify()`
+  is called.
 
 ## Why make this library?
 
