@@ -1,4 +1,5 @@
 import { SimpleHybridSigsError } from './errors.ts';
+import { assertRuntimeSupportsMLDSAWithContext } from './helpers/assertRuntimeSupportsMLDSAWithContext.ts';
 import {
   base64URLStringToBuffer,
   bufferToBase64URLString,
@@ -469,6 +470,8 @@ export class CompositeCryptoKey {
       mldsaAlgName = 'ML-DSA-87';
     }
 
+    await assertRuntimeSupportsMLDSAWithContext();
+
     const { mPrime, label } = await buildMPrime(mldsaAlgName, data);
 
     const [mldsaSigned, ecdsaSigned] = await Promise.all([
@@ -545,6 +548,8 @@ export class CompositeCryptoKey {
     if (!areEqual(ecdsaSigRawToDER(ecdsaSigRaw), ecdsaSigDER)) {
       return false;
     }
+
+    await assertRuntimeSupportsMLDSAWithContext();
 
     const { mPrime, label } = await buildMPrime(mldsaAlgName, data);
 
